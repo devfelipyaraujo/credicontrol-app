@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0A0F1C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>CrediControl — Controle Financeiro e Empréstimos</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icons/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <main id="screen-root" class="screen-root" aria-live="polite"></main>
+
+    <!-- FAB Global Expansível -->
+    <div id="global-fab-wrap" class="fab-wrap hidden">
+      <div id="fab-backdrop" class="fab-backdrop"></div>
+      <div id="fab-menu" class="fab-menu">
+        <button class="fab-item" data-fab="novo_emprestimo">
+          <span class="fab-label">Novo Empréstimo</span>
+          <span class="fab-mini-btn bg-blue" id="fab-ico-emp"></span>
+        </button>
+        <button class="fab-item" data-fab="novo_cliente">
+          <span class="fab-label">Novo Cliente</span>
+          <span class="fab-mini-btn bg-purple" id="fab-ico-cli"></span>
+        </button>
+        <button class="fab-item" data-fab="registrar_pagamento">
+          <span class="fab-label">Registrar Pagamento</span>
+          <span class="fab-mini-btn bg-green" id="fab-ico-pag"></span>
+        </button>
+        <button class="fab-item" data-fab="registrar_cobranca">
+          <span class="fab-label">Registrar Cobrança</span>
+          <span class="fab-mini-btn bg-amber" id="fab-ico-cob"></span>
+        </button>
+      </div>
+      <button id="fab-toggle" class="fab-main" aria-label="Ações rápidas">+</button>
+    </div>
+
+    <!-- Bottom Navigation (5 abas) -->
+    <nav id="bottom-nav" class="bottom-nav hidden" aria-label="Navegação principal">
+      <button class="nav-item" data-route="dashboard">
+        <span class="nav-ico" data-icon="dashboard"></span>
+        <span class="nav-lbl">Dashboard</span>
+      </button>
+      <button class="nav-item" data-route="home">
+        <span class="nav-ico" data-icon="home"></span>
+        <span class="nav-lbl">Início</span>
+      </button>
+      <button class="nav-item" data-route="clients">
+        <span class="nav-ico" data-icon="clients"></span>
+        <span class="nav-lbl">Clientes</span>
+      </button>
+      <button class="nav-item" data-route="cobrancas">
+        <span class="nav-ico" data-icon="cobrancas"></span>
+        <span class="nav-lbl">Cobranças</span>
+        <span id="nav-badge-cob" class="nav-badge hidden">0</span>
+      </button>
+      <button class="nav-item" data-route="settings">
+        <span class="nav-ico" data-icon="settings"></span>
+        <span class="nav-lbl">Config</span>
+      </button>
+    </nav>
+
+    <!-- Snackbar Global -->
+    <div id="snackbar" class="snackbar hidden" role="status"></div>
+
+    <!-- Modal Host -->
+    <div id="modal-root" class="modal-root hidden"></div>
+  </div>
+
+  <script src="js/initial-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/risk.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/ui-core.js"></script>
+  <script src="js/screens-main.js"></script>
+  <script src="js/screens-detail.js"></script>
+  <script src="js/screens-extra.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

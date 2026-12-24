@@ -1,0 +1,19 @@
+{
+  "name": "CrediControl — Controle de Empréstimos",
+  "short_name": "CrediControl",
+  "description": "Gestão profissional de clientes, empréstimos, pagamentos, cobranças e fluxo de caixa.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0A0F1C",
+  "theme_color": "#0A0F1C",
+  "orientation": "portrait",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "icons/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

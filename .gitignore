@@ -1,0 +1,22 @@
+# Dependências e builds
+node_modules/
+www/
+android/
+dist/
+*.apk
+*.aab
+
+# Dados pessoais e backups reais (nunca versionar em repositório público)
+*.db
+*.sqlite
+*.sqlite3
+backup-importado.json
+*backup*.json
+js/initial-data.js
+
+# Sistema / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

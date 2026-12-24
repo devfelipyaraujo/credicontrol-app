@@ -1,0 +1,12 @@
+{
+  "appId": "com.credicontrol.app",
+  "appName": "CrediControl",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0A0F1C"
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "credicontrol-web-capacitor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CrediControl — Controle Financeiro e Empréstimos (Web App + PWA + Capacitor Android)",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "prepare:web": "node scripts/prepare-web.mjs",
+    "cap:sync": "npm run prepare:web && npx cap sync android",
+    "cap:add": "npx cap add android",
+    "cap:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
