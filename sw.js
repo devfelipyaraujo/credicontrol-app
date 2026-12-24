@@ -1,11 +1,10 @@
-const CACHE_NAME = 'credicontrol-v2';
+const CACHE_NAME = 'credicontrol-v3';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
   './manifest.json',
   './icons/logo.png',
-  './js/initial-data.js',
   './js/storage.js',
   './js/risk.js',
   './js/export.js',
