@@ -92,7 +92,10 @@ window.CrediStorage = (function () {
     }
   }
 
-  function save() {
+  function save(touchTimestamp = true) {
+    if (touchTimestamp) {
+      db.updatedAt = Date.now();
+    }
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
     } catch (err) {
@@ -142,7 +145,7 @@ window.CrediStorage = (function () {
   }
 
   // ---------- Auth / Sessão local ----------
-  function login({ email, name, phone }) {
+  function login({ email, name, phone, photoURL, provider }) {
     db.session.isLoggedIn = true;
     if (email) db.session.user.email = email.trim();
     if (name) db.session.user.name = name.trim();
@@ -150,8 +153,36 @@ window.CrediStorage = (function () {
       db.session.user.name = (email || 'Usuário').split('@')[0];
     }
     if (phone !== undefined) db.session.user.phone = phone.trim();
-    save();
+    if (photoURL !== undefined) db.session.user.photoURL = photoURL;
+    if (provider !== undefined) db.session.user.provider = provider;
+    save(false);
     return db.session.user;
+  }
+
+  function applyCloudState(remoteData, userPatch = {}) {
+    db = {
+      ...structuredClone(DEFAULT_DB),
+      ...db,
+      ...remoteData,
+      updatedAt: Number(remoteData.updatedAt) || Date.now(),
+      session: {
+        isLoggedIn: true,
+        user: {
+          ...db.session.user,
+          ...userPatch
+        }
+      },
+      settings: { ...DEFAULT_SETTINGS, ...(remoteData.settings || {}) },
+      nextId: { ...DEFAULT_DB.nextId, ...(remoteData.nextId || {}) },
+      clientes: Array.isArray(remoteData.clientes) ? remoteData.clientes : [],
+      emprestimos: Array.isArray(remoteData.emprestimos) ? remoteData.emprestimos : [],
+      pagamentos: Array.isArray(remoteData.pagamentos) ? remoteData.pagamentos : [],
+      atividades: Array.isArray(remoteData.atividades) ? remoteData.atividades : [],
+      documentos: Array.isArray(remoteData.documentos) ? remoteData.documentos : [],
+      notificacoesLidas: Array.isArray(remoteData.notificacoesLidas) ? remoteData.notificacoesLidas : []
+    };
+    refreshStatuses();
+    save(false);
   }
 
   function logout() {
@@ -669,6 +700,7 @@ window.CrediStorage = (function () {
     subscribe,
     login,
     logout,
+    applyCloudState,
     updateProfile,
     updateSettings,
     getClientes,

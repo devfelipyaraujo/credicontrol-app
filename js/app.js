@@ -205,9 +205,26 @@ window.CrediApp = (function () {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
+    if (window.CrediCloud) {
+      CrediCloud.init();
+      CrediCloud.subscribe(() => {
+        if (current.route === 'dashboard' || current.route === 'settings') {
+          render();
+        }
+      });
+    }
+
     const isLoggedIn = CrediStorage.getState().session.isLoggedIn;
     current = { route: isLoggedIn ? 'dashboard' : 'login', params: {} };
     render();
+  }
+
+  function onAuthLoggedIn() {
+    if (current.route === 'login') {
+      navigate('dashboard', {}, true);
+    } else {
+      render();
+    }
   }
 
   document.addEventListener('DOMContentLoaded', init);
@@ -216,6 +233,8 @@ window.CrediApp = (function () {
     navigate,
     goBack,
     applyTheme,
-    openPagamentoSelector
+    openPagamentoSelector,
+    rerender: render,
+    onAuthLoggedIn
   };
 })();

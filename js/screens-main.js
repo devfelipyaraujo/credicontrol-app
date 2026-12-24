@@ -24,11 +24,15 @@ window.CrediScreensMain = (function () {
   }
 
   // =========================================================================
-  // 1. LOGIN SCREEN (100% local)
+  // 1. LOGIN SCREEN (Google + E-mail Firebase + Modo Local Offline)
   // =========================================================================
+  const GOOGLE_SVG = `<svg viewBox="0 0 24 24" width="18" height="18"><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/></svg>`;
+
   function renderLogin(root) {
     const user = CrediStorage.getState().session.user;
     let isRegister = false;
+    let loading = false;
+    let errorMsg = '';
 
     function draw() {
       root.innerHTML = `
@@ -36,70 +40,120 @@ window.CrediScreensMain = (function () {
           <div class="login-brand">
             <img src="icons/logo.png" alt="CrediControl" class="login-logo" />
             <h1 class="login-title">CrediControl</h1>
-            <p class="login-sub">Controle Financeiro e Empréstimos • Modo Local</p>
+            <p class="login-sub">Controle Financeiro e Empréstimos • Sync na Nuvem</p>
           </div>
 
           <div class="card">
-            <h2 style="margin:0 0 4px;font-size:17px;">${isRegister ? 'Criar perfil local' : 'Bem-vindo de volta'}</h2>
+            <h2 style="margin:0 0 4px;font-size:17px;">${isRegister ? 'Criar conta na nuvem' : 'Entrar na sua conta'}</h2>
             <p class="text-muted" style="margin:0 0 14px;font-size:12px;">
-              Seus dados ficam salvos localmente no dispositivo com exportação JSON/CSV.
+              Conecte com Google para sincronizar seus dados em tempo real entre celular e PC.
             </p>
+
+            ${errorMsg ? `
+              <div style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.45);color:#FCA5A5;padding:10px 12px;border-radius:10px;font-size:12px;margin-bottom:12px;">
+                ${escapeHtml(errorMsg)}
+              </div>
+            ` : ''}
+
+            <button id="btn-google-login" type="button" class="btn btn-block" style="background:#FFFFFF;color:#1E293B;font-weight:600;margin-bottom:12px;" ${loading ? 'disabled' : ''}>
+              ${GOOGLE_SVG}
+              <span>${loading ? 'Conectando...' : 'Entrar com Google'}</span>
+            </button>
+
+            <div class="flex-row" style="margin:10px 0;">
+              <div class="divider" style="flex:1;"></div>
+              <span class="text-muted" style="font-size:11px;">ou com e-mail</span>
+              <div class="divider" style="flex:1;"></div>
+            </div>
+
             <form id="login-form" class="list-stack">
               ${isRegister ? `
                 <div class="field">
                   <label>Seu nome</label>
-                  <input id="login-name" class="input" placeholder="Ex: Felipe Silva" value="${escapeHtml(user.name)}" required />
+                  <input id="login-name" class="input" placeholder="Ex: Felipy Araujo" value="${escapeHtml(user.name)}" required />
                 </div>
               ` : ''}
               <div class="field">
-                <label>E-mail ou usuário</label>
-                <input id="login-email" class="input" type="text" placeholder="voce@email.com" value="${escapeHtml(user.email)}" required />
+                <label>E-mail</label>
+                <input id="login-email" class="input" type="email" placeholder="voce@gmail.com" value="${escapeHtml(user.email)}" required />
               </div>
               <div class="field">
-                <label>Senha local (opcional)</label>
-                <input id="login-pass" class="input" type="password" placeholder="••••••••" />
+                <label>Senha</label>
+                <input id="login-pass" class="input" type="password" placeholder="Mínimo 6 caracteres" required minlength="6" />
               </div>
-              <button type="submit" class="btn btn-primary btn-block" style="margin-top:4px;">
-                ${isRegister ? 'Criar Perfil e Entrar' : 'Entrar no CrediControl'}
+              <button type="submit" class="btn btn-primary btn-block" style="margin-top:4px;" ${loading ? 'disabled' : ''}>
+                ${isRegister ? 'Criar Conta' : 'Entrar com E-mail'}
               </button>
             </form>
 
             <div style="margin-top:12px;text-align:center;">
               <button id="toggle-register" class="section-link" type="button">
-                ${isRegister ? 'Já tenho perfil — Entrar' : 'Personalizar nome / criar novo perfil'}
+                ${isRegister ? 'Já tenho conta — Entrar' : 'Não tem conta? Criar agora'}
               </button>
             </div>
           </div>
 
-          <button id="btn-demo-enter" class="btn btn-outline btn-block" type="button">
-            Entrar com dados de exemplo
+          <button id="btn-offline-enter" class="btn btn-outline btn-block" type="button">
+            Continuar apenas offline (sem nuvem)
           </button>
         </div>
       `;
 
       root.querySelector('#toggle-register').onclick = () => {
         isRegister = !isRegister;
+        errorMsg = '';
         draw();
       };
 
-      root.querySelector('#login-form').onsubmit = (e) => {
-        e.preventDefault();
-        const email = root.querySelector('#login-email').value.trim();
-        const nameEl = root.querySelector('#login-name');
-        CrediStorage.login({
-          email: email || 'admin@credicontrol.app',
-          name: nameEl ? nameEl.value.trim() : user.name
-        });
-        toast('Bem-vindo ao CrediControl!');
-        CrediApp.navigate('dashboard', {}, true);
+      root.querySelector('#btn-google-login').onclick = async () => {
+        errorMsg = '';
+        loading = true;
+        draw();
+        try {
+          const gUser = await CrediCloud.signInWithGoogle();
+          if (gUser) {
+            toast(`Conectado como ${gUser.email}`);
+            CrediApp.navigate('dashboard', {}, true);
+          }
+        } catch (err) {
+          errorMsg = err.message || 'Erro ao entrar com Google.';
+          loading = false;
+          draw();
+        }
       };
 
-      root.querySelector('#btn-demo-enter').onclick = () => {
-        CrediStorage.login({ email: user.email || 'admin@credicontrol.app', name: user.name || 'Administrador' });
-        if (CrediStorage.getClientes().length === 0) {
-          CrediStorage.seedSampleData();
-          toast('Dados de exemplo carregados!');
+      root.querySelector('#login-form').onsubmit = async (e) => {
+        e.preventDefault();
+        errorMsg = '';
+        loading = true;
+        const email = root.querySelector('#login-email').value.trim();
+        const pass = root.querySelector('#login-pass').value;
+        const nameEl = root.querySelector('#login-name');
+        const name = nameEl ? nameEl.value.trim() : '';
+        draw();
+        try {
+          if (isRegister) {
+            await CrediCloud.registerWithEmail(email, pass, name);
+            toast('Conta criada e sincronizada!');
+          } else {
+            await CrediCloud.signInWithEmail(email, pass);
+            toast('Login realizado com sucesso!');
+          }
+          CrediApp.navigate('dashboard', {}, true);
+        } catch (err) {
+          errorMsg = err.message || 'Erro no login.';
+          loading = false;
+          draw();
         }
+      };
+
+      root.querySelector('#btn-offline-enter').onclick = () => {
+        CrediStorage.login({
+          email: user.email || 'local@credicontrol.app',
+          name: user.name || 'Felipy',
+          provider: 'local'
+        });
+        toast('Modo offline ativado.');
         CrediApp.navigate('dashboard', {}, true);
       };
     }
@@ -169,16 +223,26 @@ window.CrediScreensMain = (function () {
     const riscoLabel = riscoMedio < 20 ? 'Carteira Saudável' : riscoMedio < 50 ? 'Atenção Moderada' : 'Risco Elevado';
     const riscoColor = riscoMedio < 20 ? '#10B981' : riscoMedio < 50 ? '#F59E0B' : '#EF4444';
 
+    const cloud = window.CrediCloud ? CrediCloud.getState() : { status: 'disconnected', user: null };
+    const cloudBadge = cloud.user
+      ? (cloud.status === 'synced'
+          ? `<span class="badge badge-pago" id="dash-cloud-btn" style="cursor:pointer;">Nuvem OK</span>`
+          : cloud.status === 'syncing'
+            ? `<span class="badge badge-pendente" id="dash-cloud-btn" style="cursor:pointer;">Sync...</span>`
+            : `<span class="badge badge-parcial" id="dash-cloud-btn" style="cursor:pointer;">Offline</span>`)
+      : `<span class="badge badge-pendente" id="dash-cloud-btn" style="cursor:pointer;">Conectar Google</span>`;
+
     root.innerHTML = `
       <header class="topbar">
         <div class="topbar-left">
           <img src="icons/logo.png" alt="" style="width:32px;height:32px;border-radius:9px;" />
           <div>
             <h1 class="topbar-title">Olá, ${escapeHtml(user.name || 'Usuário')}</h1>
-            <p class="topbar-sub">Visão executiva da carteira</p>
+            <p class="topbar-sub">${cloud.user ? escapeHtml(cloud.user.email) : 'Visão executiva • Local'}</p>
           </div>
         </div>
         <div class="topbar-actions">
+          ${cloudBadge}
           <button class="icon-btn" id="dash-notif" aria-label="Notificações">
             ${icon('cobrancas')}
             ${notifsUnread > 0 ? `<span class="badge-dot">${notifsUnread}</span>` : ''}
@@ -301,6 +365,26 @@ window.CrediScreensMain = (function () {
     `;
 
     root.querySelector('#dash-notif').onclick = () => CrediApp.navigate('notificacoes');
+    const cloudBtn = root.querySelector('#dash-cloud-btn');
+    if (cloudBtn) {
+      cloudBtn.onclick = async () => {
+        if (cloud.user) {
+          const ok = await CrediCloud.pushNow();
+          toast(ok ? 'Sincronizado com a nuvem!' : 'Sem conexão no momento.');
+          renderDashboard(root);
+        } else {
+          try {
+            const gUser = await CrediCloud.signInWithGoogle();
+            if (gUser) {
+              toast(`Sincronizado com ${gUser.email}`);
+              renderDashboard(root);
+            }
+          } catch (err) {
+            toast(err.message || 'Erro ao conectar Google.');
+          }
+        }
+      };
+    }
     root.querySelector('#dash-cashflow').onclick = () => CrediApp.navigate('fluxo_caixa');
     root.querySelector('#dash-novo-emp').onclick = () => CrediApp.navigate('novo_emprestimo');
     root.querySelector('#dash-ver-clientes').onclick = () => CrediApp.navigate('clients');

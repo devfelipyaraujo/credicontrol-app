@@ -1,4 +1,4 @@
-const CACHE_NAME = 'credicontrol-v3';
+const CACHE_NAME = 'credicontrol-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const ASSETS = [
   './manifest.json',
   './icons/logo.png',
   './js/storage.js',
+  './js/cloud.js',
   './js/risk.js',
   './js/export.js',
   './js/ui-core.js',

@@ -8,6 +8,7 @@ export const WEB_FILES = [
   'manifest.json',
   'sw.js',
   'js/storage.js',
+  'js/cloud.js',
   'js/risk.js',
   'js/export.js',
   'js/ui-core.js',

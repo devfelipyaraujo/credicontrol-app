@@ -258,6 +258,15 @@ window.CrediScreensExtra = (function () {
     const state = CrediStorage.getState();
     const user = state.session.user;
     const settings = state.settings;
+    const cloud = window.CrediCloud ? CrediCloud.getState() : { user: null, status: 'disconnected', lastSyncedAt: null, lastError: null };
+    const statusLabel = {
+      synced: 'Sincronizado',
+      syncing: 'Sincronizando...',
+      offline: 'Offline (aguardando rede)',
+      error: 'Erro na sincronização',
+      disconnected: 'Desconectado (somente local)'
+    }[cloud.status] || 'Desconectado';
+    const statusBadgeCls = cloud.status === 'synced' ? 'badge-pago' : cloud.status === 'error' ? 'badge-atrasado' : 'badge-parcial';
 
     root.innerHTML = `
       <header class="topbar">
@@ -267,6 +276,33 @@ window.CrediScreensExtra = (function () {
       </header>
 
       <div class="page">
+        <!-- Sincronização na Nuvem (Google / Firebase) -->
+        <div class="card list-stack">
+          <div class="flex-between">
+            <h3 class="section-title">Nuvem & Conta Google</h3>
+            <span class="badge ${statusBadgeCls}">${statusLabel}</span>
+          </div>
+          ${cloud.user ? `
+            <div style="font-size:12.5px;">
+              <div><strong>${escapeHtml(cloud.user.displayName)}</strong></div>
+              <div class="text-muted">${escapeHtml(cloud.user.email)}</div>
+              ${cloud.lastSyncedAt ? `<div class="text-muted" style="font-size:11px;margin-top:2px;">Último sync: ${new Date(cloud.lastSyncedAt).toLocaleTimeString('pt-BR')}</div>` : ''}
+            </div>
+            ${cloud.lastError ? `<div class="text-red" style="font-size:11.5px;">${escapeHtml(cloud.lastError)}</div>` : ''}
+            <div class="grid-2">
+              <button id="st-sync-now" class="btn btn-primary btn-sm">Sincronizar Agora</button>
+              <button id="st-disconnect-google" class="btn btn-outline btn-sm">Desconectar</button>
+            </div>
+          ` : `
+            <p class="text-muted" style="margin:0;font-size:12px;">
+              Conecte sua conta Google para sincronizar automaticamente todos os clientes, empréstimos e pagamentos entre dispositivos.
+            </p>
+            <button id="st-connect-google" class="btn btn-block" style="background:#FFFFFF;color:#1E293B;font-weight:600;">
+              Conectar com Google
+            </button>
+          `}
+        </div>
+
         <!-- Perfil -->
         <div class="card list-stack">
           <h3 class="section-title">Perfil do Usuário</h3>
@@ -377,6 +413,39 @@ window.CrediScreensExtra = (function () {
       </div>
     `;
 
+    const syncNowBtn = root.querySelector('#st-sync-now');
+    if (syncNowBtn) {
+      syncNowBtn.onclick = async () => {
+        const ok = await CrediCloud.pushNow();
+        toast(ok ? 'Dados sincronizados na nuvem!' : 'Não foi possível sincronizar agora.');
+        renderSettings(root);
+      };
+    }
+
+    const disconnectBtn = root.querySelector('#st-disconnect-google');
+    if (disconnectBtn) {
+      disconnectBtn.onclick = async () => {
+        await CrediCloud.signOut();
+        toast('Conta Google desconectada. Dados continuam salvos localmente.');
+        renderSettings(root);
+      };
+    }
+
+    const connectBtn = root.querySelector('#st-connect-google');
+    if (connectBtn) {
+      connectBtn.onclick = async () => {
+        try {
+          const gUser = await CrediCloud.signInWithGoogle();
+          if (gUser) {
+            toast(`Conectado como ${gUser.email}!`);
+            renderSettings(root);
+          }
+        } catch (err) {
+          toast(err.message || 'Erro ao conectar com Google.');
+        }
+      };
+    }
+
     root.querySelector('#st-save-profile').onclick = () => {
       CrediStorage.updateProfile({
         name: root.querySelector('#st-name').value.trim() || 'Usuário',
@@ -465,7 +534,8 @@ window.CrediScreensExtra = (function () {
       });
     };
 
-    root.querySelector('#st-logout').onclick = () => {
+    root.querySelector('#st-logout').onclick = async () => {
+      if (window.CrediCloud) await CrediCloud.signOut();
       CrediStorage.logout();
       CrediApp.navigate('login', {}, true);
     };
